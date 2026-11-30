@@ -62,7 +62,7 @@ async def main():
         if not await count(db, DetalleAtencion):
             db.add_all([DetalleAtencion(atencion_id=a.id, tipo_item="servicio", descripcion="Consulta veterinaria demo", cantidad=Decimal("1"), precio_unitario=Decimal("50.00"), subtotal=Decimal("50.00")) for a in atenciones[:5]])
         if not await count(db, Factura):
-            db.add_all([Factura(fecha=date.today(), numero=f"F001-DEMO-{i:03d}", subtotal=Decimal("50.00"), igv=Decimal("9.00"), total=Decimal("59.00"), atencion_id=a.id, estado="emitida") for i, a in enumerate(atenciones[:5], 1)])
+            db.add_all([Factura(fecha=date.today(), numero=f"F001-DEMO-{i:03d}", subtotal=Decimal("50.00"), igv=Decimal("9.00"), total=Decimal("59.00"), cita_id=a.cita_id, atencion_id=a.id, estado="emitida") for i, a in enumerate(atenciones[:5], 1)])
         if not await count(db, MovimientoInventario):
             db.add_all([MovimientoInventario(producto_id=p.id, sede_id=sedes[0].id, tipo_movimiento="entrada", cantidad=Decimal("10"), motivo="Carga demo académica", usuario_id=admin.id) for p in productos[:4]])
         if not await count(db, EvaluacionTriaje):
