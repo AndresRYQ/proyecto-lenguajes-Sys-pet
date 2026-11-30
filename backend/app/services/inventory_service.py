@@ -45,7 +45,37 @@ async def add_lot(db, data):
     lot=LoteProducto(**data.model_dump()); db.add(lot); await db.commit(); await db.refresh(lot); return lot
 
 async def alerts(db):
-    low = list((await db.execute(select(Producto, InventarioSede).join(InventarioSede).where(InventarioSede.stock_actual <= Producto.stock_minimo))).all())
-    expired = list((await db.execute(select(LoteProducto).where(LoteProducto.fecha_vencimiento < date.today(), LoteProducto.cantidad > 0))).scalars().all())
-    expiring = list((await db.execute(select(LoteProducto).where(LoteProducto.fecha_vencimiento.between(date.today(), date.today()+timedelta(days=30)), LoteProducto.cantidad > 0))).scalars().all())
+    low_rows = list((await db.execute(
+        select(Producto, InventarioSede)
+        .join(InventarioSede)
+        .where(InventarioSede.stock_actual <= Producto.stock_minimo)
+    )).all())
+    low = [
+        {
+            "producto_id": product.id,
+            "producto": product.nombre,
+            "stock_actual": inventory.stock_actual,
+            "stock_minimo": product.stock_minimo,
+        }
+        for product, inventory in low_rows
+    ]
+    expired_rows = list((await db.execute(
+        select(LoteProducto)
+        .where(LoteProducto.fecha_vencimiento < date.today(), LoteProducto.cantidad > 0)
+    )).scalars().all())
+    expiring_rows = list((await db.execute(
+        select(LoteProducto)
+        .where(
+            LoteProducto.fecha_vencimiento.between(date.today(), date.today() + timedelta(days=30)),
+            LoteProducto.cantidad > 0,
+        )
+    )).scalars().all())
+    expired = [
+        {"id": lot.id, "producto_id": lot.producto_id, "fecha_vencimiento": lot.fecha_vencimiento, "cantidad": lot.cantidad}
+        for lot in expired_rows
+    ]
+    expiring = [
+        {"id": lot.id, "producto_id": lot.producto_id, "fecha_vencimiento": lot.fecha_vencimiento, "cantidad": lot.cantidad}
+        for lot in expiring_rows
+    ]
     return {"bajo_stock_minimo": low, "vencidos": expired, "proximos_a_vencer": expiring}
