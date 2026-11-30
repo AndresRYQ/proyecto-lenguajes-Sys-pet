@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { facturasApi, atencionesApi, sedesApi, usuariosApi, veterinariosApi } from '../api'
 import { Btn, Card, EmptyState, ErrorMsg, Input, Modal, PageHeader, Select, Spinner, TD, TH } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
@@ -25,6 +25,7 @@ export default function Administracion({ initialTab = 'usuarios' }) {
   const [filter, setFilter] = useState('')
   const [editing, setEditing] = useState(null)
   const [form, setForm] = useState(initialUser)
+  const loadRequest = useRef(0)
   const visibleTabs = TABS.filter(item => !item.admin || user?.rol === 'admin')
   const filtered = useMemo(() => {
     const term = filter.trim().toLowerCase()
@@ -33,25 +34,35 @@ export default function Administracion({ initialTab = 'usuarios' }) {
   }, [filter, rows])
 
   async function load() {
+    const requestId = ++loadRequest.current
     setLoading(true)
     setError('')
-    try {
-      if (user?.rol === 'admin') {
-        const [allSedes] = await Promise.all([sedesApi.listar()])
-        setSedes(allSedes)
-      } else {
-        setSedes([await sedesApi.miSede()])
-      }
-      if (tab === 'usuarios' && user?.rol === 'admin') setRows(await usuariosApi.listar())
-      else if (tab === 'veterinarios') setRows(await veterinariosApi.listar(null, user?.rol === 'admin'))
-      else if (tab === 'sedes' && user?.rol === 'admin') setRows(await sedesApi.listar())
-      else if (tab === 'facturas') setRows(await facturasApi.listar())
-      else setRows([])
-    } catch (requestError) {
-      setError(requestError.message)
-    } finally {
-      setLoading(false)
+    const sedeRequest = user?.rol === 'admin'
+      ? sedesApi.listar()
+      : sedesApi.miSede().then(sede => [sede])
+    const rowsRequest = tab === 'usuarios' && user?.rol === 'admin'
+      ? usuariosApi.listar()
+      : tab === 'veterinarios'
+        ? veterinariosApi.listar(null, user?.rol === 'admin')
+        : tab === 'sedes' && user?.rol === 'admin'
+          ? sedesApi.listar()
+          : tab === 'facturas'
+            ? facturasApi.listar()
+            : Promise.resolve([])
+
+    const [sedeResult, rowsResult] = await Promise.allSettled([sedeRequest, rowsRequest])
+    if (requestId !== loadRequest.current) return
+
+    if (sedeResult.status === 'fulfilled') setSedes(sedeResult.value)
+    else setSedes([])
+
+    if (rowsResult.status === 'fulfilled') {
+      setRows(rowsResult.value)
+    } else {
+      setRows([])
+      setError(rowsResult.reason?.message || 'No se pudo cargar el listado')
     }
+    setLoading(false)
   }
 
   useEffect(() => { load() }, [tab])
