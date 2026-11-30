@@ -60,7 +60,7 @@ export default function Login() {
               <span className="text-brand-200">tú cuidas del negocio.</span>
             </h1>
             <p className="text-white/70 text-sm mb-10 leading-relaxed">
-              Sistema integral de gestión veterinaria con sedes en San Luis y Surquillo.
+              Sistema integral de gestión veterinaria con sedes en Los Olivos y San Miguel.
             </p>
 
             <div className="space-y-4">
@@ -78,7 +78,7 @@ export default function Login() {
             </div>
           </div>
 
-          <p className="text-white/40 text-xs">© {new Date().getFullYear()} Clínica Veterinaria Huellitas Felices · San Luis · Surquillo</p>
+          <p className="text-white/40 text-xs">© {new Date().getFullYear()} Clínica Veterinaria Huellitas Felices · Los Olivos · San Miguel</p>
         </div>
       </div>
 

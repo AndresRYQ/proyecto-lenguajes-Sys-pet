@@ -7,8 +7,8 @@ const ESTADOS = ['pendiente', 'confirmada', 'en_atencion', 'finalizada', 'cancel
 const PRIORIDADES = ['baja', 'media', 'alta']
 
 const SEDE_STYLE = {
-  'San Luis': 'bg-blue-50 text-blue-700 border-blue-200',
-  'Surquillo': 'bg-violet-50 text-violet-700 border-violet-200',
+  'Los Olivos': 'bg-blue-50 text-blue-700 border-blue-200',
+  'San Miguel': 'bg-violet-50 text-violet-700 border-violet-200',
 }
 
 export default function Citas() {
