@@ -33,6 +33,7 @@ export const api = {
   put: (path, body) => request('PUT', path, body),
   patch: (path, body) => request('PATCH', path, body),
   del: (path) => request('DELETE', path),
+  download: async (path) => { const res = await fetch(`${BASE}${path}`, { headers: headers() }); if (!res.ok) throw new Error('No se pudo descargar el archivo'); const blob = await res.blob(); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href=url; a.download=path.split('/').pop()+'.pdf'; a.click(); URL.revokeObjectURL(url) },
 }
 
 // Auth
@@ -138,4 +139,30 @@ export const facturasApi = {
 
 export const dashboardApi = {
   resumen: () => api.get('/dashboard/resumen'),
+  kpis: () => api.get('/dashboard/kpis'),
+}
+
+export const inventarioApi = {
+  productos: () => api.get('/inventario/productos'),
+  crearProducto: (data) => api.post('/inventario/productos', data),
+  actualizarProducto: (id, data) => api.put(`/inventario/productos/${id}`, data),
+  movimiento: (data) => api.post('/inventario/movimientos', data),
+  lote: (data) => api.post('/inventario/lotes', data),
+  alertas: () => api.get('/inventario/alertas'),
+}
+
+export const triajeApi = {
+  evaluar: (data) => api.post('/triaje', data),
+  confirmar: (id, prioridad_final) => api.patch(`/triaje/${id}/confirmar`, { prioridad_final }),
+}
+
+export const atencionesApi = {
+  registrar: (data) => api.post('/atenciones', data),
+  facturas: () => api.get('/atenciones/facturas'),
+  anular: (id) => api.patch(`/atenciones/facturas/${id}/anular`),
+  pdf: (id) => api.download(`/atenciones/facturas/${id}/pdf`),
+}
+
+export const notificacionesApi = {
+  listar: () => api.get('/notificaciones'),
 }

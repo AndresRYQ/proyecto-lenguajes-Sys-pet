@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { facturasApi, sedesApi, usuariosApi, veterinariosApi } from '../api'
+import { facturasApi, atencionesApi, sedesApi, usuariosApi, veterinariosApi } from '../api'
 import { Btn, Card, EmptyState, ErrorMsg, Input, Modal, PageHeader, Select, Spinner, TD, TH } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 
@@ -186,7 +186,7 @@ export default function Administracion({ initialTab = 'usuarios' }) {
                       </>}
                       {tab === 'facturas' && <>
                         <TD>#{row.id}</TD><TD>{row.fecha}</TD><TD>{row.cita_id}</TD><TD>S/ {Number(row.total).toFixed(2)}</TD><TD>{row.anulada ? 'Anulada' : 'Vigente'}</TD>
-                        <TD><div className="flex gap-2"><Btn size="sm" variant="ghost" disabled={row.anulada} onClick={() => openEdit(row)}>Editar</Btn><Btn size="sm" variant="danger" disabled={row.anulada || user?.rol !== 'admin'} onClick={() => annulInvoice(row)}>Anular</Btn></div></TD>
+                        <TD><div className="flex gap-2"><Btn size="sm" variant="ghost" onClick={() => atencionesApi.pdf(row.id)}>Descargar PDF</Btn><Btn size="sm" variant="ghost" disabled={row.anulada} onClick={() => openEdit(row)}>Editar</Btn><Btn size="sm" variant="danger" disabled={row.anulada || user?.rol !== 'admin'} onClick={() => annulInvoice(row)}>Anular</Btn></div></TD>
                       </>}
                     </tr>
                   ))}

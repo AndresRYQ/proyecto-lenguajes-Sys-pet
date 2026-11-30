@@ -33,6 +33,14 @@ const GROUPS = [
     ],
   },
   {
+    label: 'Operación',
+    items: [
+      { to: '/inventario', label: 'Inventario', key: 'inventario', roles: ['admin', 'recepcionista', 'veterinario'] },
+      { to: '/triaje', label: 'Evaluación de triaje', key: 'triaje', roles: ['admin', 'recepcionista', 'veterinario'] },
+      { to: '/notificaciones', label: 'Notificaciones', key: 'triaje', roles: ['admin', 'recepcionista', 'veterinario'] },
+    ],
+  },
+  {
     label: 'Administración',
     items: [
       { to: '/facturacion', label: 'Facturación', key: 'emergencias', roles: ['admin', 'recepcionista'] },

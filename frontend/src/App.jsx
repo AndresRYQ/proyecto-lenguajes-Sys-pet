@@ -9,6 +9,9 @@ import Emergencias from './pages/Emergencias'
 import Layout from './components/Layout'
 import CambiarPassword from './pages/CambiarPassword'
 import Administracion from './pages/Administracion'
+import Inventario from './pages/Inventario'
+import Triaje from './pages/Triaje'
+import Notificaciones from './pages/Notificaciones'
 
 function ProtectedRoute({ children }) {
   const { user, loading } = useAuth()
@@ -51,6 +54,9 @@ export default function App() {
                     <Route path="emergencias" element={<RoleRoute roles={['admin', 'veterinario']}><Emergencias /></RoleRoute>} />
                     <Route path="administracion" element={<RoleRoute roles={['admin', 'recepcionista']}><Administracion /></RoleRoute>} />
                     <Route path="facturacion" element={<RoleRoute roles={['admin', 'recepcionista']}><Administracion initialTab="facturas" /></RoleRoute>} />
+                    <Route path="inventario" element={<RoleRoute roles={['admin', 'recepcionista', 'veterinario']}><Inventario /></RoleRoute>} />
+                    <Route path="triaje" element={<RoleRoute roles={['admin', 'recepcionista', 'veterinario']}><Triaje /></RoleRoute>} />
+                    <Route path="notificaciones" element={<Notificaciones />} />
                   </Routes>
                 </Layout>
               </ProtectedRoute>
