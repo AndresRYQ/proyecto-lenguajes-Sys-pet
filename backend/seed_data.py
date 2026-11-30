@@ -95,7 +95,7 @@ async def seed_demo_data() -> None:
             users.append(
                 Usuario(
                     nombre=peruvian_name(),
-                    email=f"demo.veterinario.{index + 1:02d}@example.invalid",
+                    email=f"demo.veterinario.{index + 1:02d}@example.com",
                     password_hash=hash_password(demo_password),
                     rol=Rol.veterinario,
                     sede_id=sedes[index % 2].id,
@@ -106,7 +106,7 @@ async def seed_demo_data() -> None:
             users.append(
                 Usuario(
                     nombre=peruvian_name(),
-                    email=f"demo.recepcion.{index + 1:02d}@example.invalid",
+                    email=f"demo.recepcion.{index + 1:02d}@example.com",
                     password_hash=hash_password(demo_password),
                     rol=Rol.recepcionista,
                     sede_id=sedes[index % 2].id,
@@ -129,7 +129,7 @@ async def seed_demo_data() -> None:
             Cliente(
                 nombre=peruvian_name(),
                 telefono=f"9{random.randrange(10000000, 99999999)}",
-                email=f"cliente.{index + 1:03d}@example.invalid",
+                email=f"cliente.{index + 1:03d}@example.com",
                 dni=f"{index + 1:08d}",
             )
             for index in range(100)
