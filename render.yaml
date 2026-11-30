@@ -7,7 +7,7 @@ services:
     plan: free
     rootDir: backend
     buildCommand: "pip install -r requirements.txt"
-    startCommand: "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
+    startCommand: "alembic upgrade head && if [ \"$RUN_DEMO_SEED\" = \"true\" ]; then ALLOW_DEMO_SEED=true python seed_modules.py; fi && uvicorn app.main:app --host 0.0.0.0 --port $PORT"
     healthCheckPath: /ready
     envVars:
       - key: HOST
@@ -31,6 +31,8 @@ services:
       - key: CORS_ORIGINS
         value: https://veterinaria-frontend.onrender.com,https://proyecto-lenguajes-sys-pet-three.vercel.app
       - key: DEBUG
+        value: false
+      - key: RUN_DEMO_SEED
         value: false
 
   # Servicio Frontend en Render (React + Vite SPA)
