@@ -1,4 +1,8 @@
-const BASE = import.meta.env.VITE_API_URL ? `${import.meta.env.VITE_API_URL.replace(/\/$/, '')}` : '/api'
+const configuredBase = import.meta.env.VITE_API_URL?.replace(/\/$/, '')
+// Vite proxy is used locally. Static hosting must call the API directly.
+const BASE = configuredBase && configuredBase !== '/api'
+  ? configuredBase
+  : (import.meta.env.DEV ? '/api' : 'https://veterinaria-backend.onrender.com')
 
 function headers() {
   const token = localStorage.getItem('token')

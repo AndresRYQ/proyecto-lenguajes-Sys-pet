@@ -44,7 +44,8 @@ export default function Citas() {
         ? sedesApi.listar()
         : sedesApi.miSede().then(sede => [sede])
       const calls = [sedeCall, clientesApi.listar()]
-      if (sedeDefault) calls.push(veterinariosApi.listar(sedeDefault))
+      if (user?.rol === 'admin') calls.push(veterinariosApi.listar(null))
+      else if (sedeDefault) calls.push(veterinariosApi.listar(sedeDefault))
       const [sds, cls, vts] = await Promise.all(calls)
       setSedes(sds); setClientes(cls)
       if (vts) setVets(vts)
