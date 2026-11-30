@@ -42,6 +42,32 @@ def peruvian_name() -> str:
     )
 
 
+def clinical_data(species: str) -> tuple[str, str, str]:
+    data = {
+        "Perro": (
+            "Gastroenteritis leve con signos de deshidratación",
+            "Dieta blanda, hidratación y control veterinario en 48 horas",
+            "Vigilar apetito, consumo de agua y frecuencia de deposiciones.",
+        ),
+        "Gato": (
+            "Dermatitis parasitaria superficial",
+            "Antiparasitario según peso, limpieza del entorno y revisión en 7 días",
+            "Revisar piel y pelaje y mantener el control antiparasitario.",
+        ),
+        "Conejo": (
+            "Sobrecrecimiento dental con irritación oral leve",
+            "Ajuste de alimentación con heno, revisión odontológica y control en 7 días",
+            "Vigilar consumo de heno, apetito y desgaste de incisivos.",
+        ),
+        "Ave": (
+            "Irritación respiratoria leve",
+            "Reposo, ambiente ventilado sin corrientes y control veterinario en 48 horas",
+            "Vigilar respiración, actividad y consumo de alimento.",
+        ),
+    }
+    return data.get(species, ("Evaluación clínica general sin signos de gravedad", "Observación y control veterinario programado", "Continuar vigilancia de signos clínicos."))
+
+
 async def seed_demo_data() -> None:
     if settings.environment.lower() == "production":
         raise RuntimeError("El seeder de demostración está deshabilitado en producción")
@@ -189,14 +215,7 @@ async def seed_demo_data() -> None:
         await db.flush()
 
         historias = [
-            HistoriaClinica(
-                fecha=cita.fecha,
-                diagnostico=fake.sentence(nb_words=8),
-                tratamiento=fake.sentence(nb_words=7),
-                observaciones=fake.sentence(nb_words=10),
-                mascota_id=cita.mascota_id,
-                veterinario_id=cita.veterinario_id,
-            )
+            HistoriaClinica(fecha=cita.fecha, diagnostico=clinical_data(next(m.especie for m in mascotas if m.id == cita.mascota_id))[0], tratamiento=clinical_data(next(m.especie for m in mascotas if m.id == cita.mascota_id))[1], observaciones=clinical_data(next(m.especie for m in mascotas if m.id == cita.mascota_id))[2], mascota_id=cita.mascota_id, veterinario_id=cita.veterinario_id)
             for cita in random.sample(citas, 500)
         ]
         db.add_all(historias)
