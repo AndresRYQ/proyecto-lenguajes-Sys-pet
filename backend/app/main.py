@@ -10,6 +10,7 @@ from app.config import settings
 from app.database.session import get_db
 from app.routers import citas, clientes, mascotas, veterinarios, historial, emergencias, sedes
 from app.routers import auth, usuarios, facturas, dashboard
+from app.routers import inventario, triaje, notificaciones, atenciones, auditoria
 
 app = FastAPI(title=settings.app_name, debug=settings.debug)
 logger = logging.getLogger("app")
@@ -33,6 +34,11 @@ app.include_router(emergencias.router)
 app.include_router(sedes.router)
 app.include_router(facturas.router)
 app.include_router(dashboard.router)
+app.include_router(inventario.router)
+app.include_router(triaje.router)
+app.include_router(notificaciones.router)
+app.include_router(atenciones.router)
+app.include_router(auditoria.router)
 
 
 @app.get("/")

@@ -7,6 +7,11 @@ from app.models.cita import Cita
 from app.models.historia_clinica import HistoriaClinica
 from app.models.factura import Factura
 from app.models.atencion import Atencion
+from app.models.inventario import Producto, InventarioSede, MovimientoInventario, LoteProducto
+from app.models.facturacion import DetalleAtencion
+from app.models.triaje import EvaluacionTriaje
+from app.models.notificacion import Notificacion
+from app.models.auditoria import Auditoria
 
 __all__ = [
     "Sede",
@@ -18,4 +23,12 @@ __all__ = [
     "HistoriaClinica",
     "Factura",
     "Atencion",
+    "Producto",
+    "InventarioSede",
+    "MovimientoInventario",
+    "LoteProducto",
+    "DetalleAtencion",
+    "EvaluacionTriaje",
+    "Notificacion",
+    "Auditoria",
 ]

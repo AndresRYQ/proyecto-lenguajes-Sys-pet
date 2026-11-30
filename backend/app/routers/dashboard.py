@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, timedelta
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import distinct, func, select
@@ -10,6 +10,7 @@ from app.models.cita import Cita, EstadoCita, Prioridad
 from app.models.cliente import Cliente
 from app.models.mascota import Mascota
 from app.models.veterinario import Veterinario
+from app.models.factura import Factura
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -75,3 +76,22 @@ async def resumen(
     result = await db.execute(vets_query)
     counts["veterinarios_activos"] = result.scalar_one()
     return counts
+
+
+@router.get("/kpis")
+async def kpis(
+    db: AsyncSession = Depends(get_db),
+    current_user: CurrentUser = Depends(require_roles("admin", "recepcionista", "veterinario")),
+):
+    filters = [] if current_user.rol == "admin" else [Cita.sede_id == current_user.sede_id]
+    total = (await db.execute(select(func.count(Cita.id)).where(*filters))).scalar_one() or 0
+    canceladas = (await db.execute(select(func.count(Cita.id)).where(Cita.estado == EstadoCita.cancelada, *filters))).scalar_one() or 0
+    finalizadas = (await db.execute(select(func.count(Cita.id)).where(Cita.estado == EstadoCita.finalizada, *filters))).scalar_one() or 0
+    ingresos = (await db.execute(select(func.coalesce(func.sum(Factura.total), 0)).join(Cita, Factura.cita_id == Cita.id).where(Factura.anulada.is_(False), *filters))).scalar_one()
+    return {
+        "citas_total": total,
+        "tasa_cancelacion": round(canceladas / total * 100, 2) if total else 0,
+        "tasa_asistencia": round((total - canceladas) / total * 100, 2) if total else 0,
+        "porcentaje_finalizacion": round(finalizadas / total * 100, 2) if total else 0,
+        "ingresos_acumulados": ingresos,
+    }
